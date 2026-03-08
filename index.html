@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GadiHub – List Your Vehicle</title>
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Rajdhani:wght@400;500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0a0a0f;
+      --surface: #12121a;
+      --card: #1a1a28;
+      --border: #2a2a40;
+      --accent: #ff4d1c;
+      --accent2: #ff8c42;
+      --gold: #f5c518;
+      --text: #e8e8f0;
+      --muted: #7070a0;
+      --success: #22c55e;
+      --danger: #ef4444;
+      --gradient: linear-gradient(135deg, #ff4d1c, #ff8c42);
+    }
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', 'Rajdhani', sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed;
+      inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 200 200' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.03'/%3E%3C/svg%3E");
+      pointer-events: none;
+      z-index: 9999;
+      opacity: 0.4;
+    }
+    ::-webkit-scrollbar { width: 6px; }
+    ::-webkit-scrollbar-track { background: var(--bg); }
+    ::-webkit-scrollbar-thumb { background: var(--accent); border-radius: 3px; }
+    header {
+      position: sticky; top: 0; z-index: 100;
+      background: rgba(10,10,15,0.9);
+      backdrop-filter: blur(20px);
+      border-bottom: 1px solid var(--border);
+      padding: 0 2rem; height: 70px;
+      display: flex; align-items: center; justify-content: space-between;
+    }
+    .logo {
+      font-family: 'Bebas Neue', cursive;
+      font-size: 2rem; letter-spacing: 3px;
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text; cursor: pointer;
+    }
+    .logo span { color: var(--gold); -webkit-text-fill-color: var(--gold); }
+    .header-right { display: flex; align-items: center; gap: 1rem; }
+    .car-count-badge {
+      background: var(--accent); color: white;
+      font-size: 0.75rem; font-weight: 700;
+      padding: 4px 12px; border-radius: 20px;
+      font-family: 'Rajdhani', sans-serif; letter-spacing: 1px;
+    }
+    .btn-add-car {
+      background: var(--gradient); color: white; border: none;
+      padding: 0.8rem 1.8rem; border-radius: 10px;
+      font-size: 1rem; font-weight: 700;
+      font-family: 'Rajdhani', sans-serif; letter-spacing: 1px;
+      cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+      white-space: nowrap; display: flex; align-items: center; gap: 0.5rem;
+    }
+    .btn-add-car:hover { transform: translateY(-2px); box-shadow: 0 8px 30px rgba(255,77,28,0.4); }
+    .main-container { max-width: 1200px; margin: 0 auto; padding: 2rem; }
+    #homePage { display: block; }
+    #addCarPage { display: none; }
+    #detailPage { display: none; }
+    .hero { text-align: center; padding: 4rem 0 3rem; position: relative; }
+    .hero::before {
+      content: '🚗'; position: absolute;
+      font-size: 8rem; opacity: 0.04;
+      top: 0; left: 50%; transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .hero-tag {
+      display: inline-block;
+      background: rgba(255,77,28,0.15);
+      border: 1px solid rgba(255,77,28,0.4);
+      color: var(--accent); font-size: 0.8rem;
+      letter-spacing: 3px; text-transform: uppercase;
+      padding: 6px 18px; border-radius: 20px;
+      margin-bottom: 1.5rem;
+      font-family: 'Rajdhani', sans-serif; font-weight: 600;
+    }
+    .hero h1 {
+      font-family: 'Bebas Neue', cursive;
+      font-size: clamp(3rem, 8vw, 6rem);
+      line-height: 1; letter-spacing: 2px; margin-bottom: 1rem;
+    }
+    .hero h1 .highlight {
+      background: var(--gradient);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .hero p { color: var(--muted); font-size: 1.1rem; max-width: 500px; margin: 0 auto 2.5rem; line-height: 1.7; }
+    .controls-bar { display: flex; gap: 1rem; margin-bottom: 2rem; flex-wrap: wrap; align-items: center; }
+    .search-wrap { flex: 1; min-width: 220px; position: relative; }
+    .search-wrap input {
+      width: 100%; background: var(--card);
+      border: 1px solid var(--border); color: var(--text);
+      padding: 0.75rem 1rem 0.75rem 2.8rem;
+      border-radius: 10px; font-size: 0.95rem;
+      font-family: 'Inter', sans-serif; outline: none; transition: border 0.2s;
+    }
+    .search-wrap input:focus { border-color: var(--accent); }
+    .search-wrap input::placeholder { color: var(--muted); }
+    .search-wrap svg { position: absolute; left: 0.9rem; top: 50%; transform: translateY(-50%); color: var(--muted); }
+    .filter-select {
+      background: var(--card); border: 1px solid var(--border);
+      color: var(--text); padding: 0.75rem 1rem;
+      border-radius: 10px; font-size: 0.9rem;
+      font-family: 'Inter', sans-serif; outline: none; cursor: pointer;
+    }
+    .empty-state { text-align: center; padding: 6rem 2rem; animation: fadeInUp 0.6s ease; }
+    .empty-icon { font-size: 5rem; margin-bottom: 1.5rem; opacity: 0.6; animation: float 3s ease-in-out infinite; }
+    @keyframes float { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
+    .empty-state h2 { font-family: 'Bebas Neue', cursive; font-size: 2.5rem; letter-spacing: 2px; color: var(--muted); margin-bottom: 0.75rem; }
+    .empty-state p { color: var(--muted); font-size: 1rem; margin-bottom: 2rem; }
+    .stats-bar { display: grid; grid-template-columns: repeat(3, 1fr); gap: 1rem; margin-bottom: 2.5rem; }
+    .stat-card { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.2rem; text-align: center; }
+    .stat-num { font-family: 'Bebas Neue', cursive; font-size: 2.2rem; letter-spacing: 2px; background: var(--gradient); -webkit-background-clip: text; -webkit-text-fill-color: transparent; background-clip: text; }
+    .stat-label { font-size: 0.78rem; color: var(--muted); letter-spacing: 1px; text-transform: uppercase; font-family: 'Rajdhani', sans-serif; }
+    .cars-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(320px, 1fr)); gap: 1.5rem; }
+    .car-card {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 16px; overflow: hidden; cursor: pointer;
+      transition: transform 0.3s, border-color 0.3s, box-shadow 0.3s;
+      animation: fadeInUp 0.5s ease both;
+    }
+    .car-card:hover { transform: translateY(-6px); border-color: var(--accent); box-shadow: 0 20px 50px rgba(255,77,28,0.2); }
+    .car-card:hover .card-img img { transform: scale(1.06); }
+    .card-img { width: 100%; height: 200px; overflow: hidden; position: relative; background: var(--surface); }
+    .card-img img { width: 100%; height: 100%; object-fit: cover; transition: transform 0.4s ease; }
+    .card-img .no-img { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 4rem; opacity: 0.3; background: linear-gradient(135deg, #1a1a28, #0f0f1a); }
+    .card-badge { position: absolute; top: 12px; left: 12px; background: rgba(10,10,15,0.85); backdrop-filter: blur(10px); border: 1px solid rgba(255,77,28,0.4); color: var(--accent); font-size: 0.7rem; letter-spacing: 2px; text-transform: uppercase; padding: 4px 10px; border-radius: 6px; font-family: 'Rajdhani', sans-serif; font-weight: 700; }
+    .card-body { padding: 1.25rem; }
+    .card-number { font-family: 'Bebas Neue', cursive; font-size: 1.6rem; letter-spacing: 3px; margin-bottom: 0.3rem; }
+    .card-date { display: flex; align-items: center; gap: 0.4rem; color: var(--muted); font-size: 0.85rem; margin-bottom: 0.75rem; }
+    .card-desc { color: var(--muted); font-size: 0.9rem; line-height: 1.6; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .card-footer { padding: 0.9rem 1.25rem; border-top: 1px solid var(--border); display: flex; align-items: center; justify-content: space-between; }
+    .posted-time { color: var(--muted); font-size: 0.8rem; }
+    .card-del-btn { background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: var(--danger); width: 30px; height: 30px; border-radius: 8px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: background 0.2s; font-size: 0.85rem; }
+    .card-del-btn:hover { background: rgba(239,68,68,0.25); }
+    .page-header { display: flex; align-items: center; gap: 1rem; margin-bottom: 2.5rem; }
+    .back-btn { background: var(--card); border: 1px solid var(--border); color: var(--text); width: 44px; height: 44px; border-radius: 10px; cursor: pointer; display: flex; align-items: center; justify-content: center; transition: border-color 0.2s, background 0.2s; font-size: 1.1rem; }
+    .back-btn:hover { border-color: var(--accent); background: rgba(255,77,28,0.1); }
+    .page-header h2 { font-family: 'Bebas Neue', cursive; font-size: 2.2rem; letter-spacing: 2px; }
+    .add-form { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 2.5rem; max-width: 680px; margin: 0 auto; }
+    .img-upload-zone { border: 2px dashed var(--border); border-radius: 14px; height: 220px; display: flex; flex-direction: column; align-items: center; justify-content: center; cursor: pointer; transition: border-color 0.3s, background 0.3s; position: relative; overflow: hidden; margin-bottom: 2rem; background: var(--surface); }
+    .img-upload-zone:hover { border-color: var(--accent); background: rgba(255,77,28,0.05); }
+    .img-upload-zone.has-img { border-color: var(--success); border-style: solid; }
+    .upload-placeholder { text-align: center; pointer-events: none; }
+    .upload-icon { font-size: 3rem; margin-bottom: 0.75rem; display: block; }
+    .upload-text { color: var(--muted); font-size: 0.95rem; }
+    .upload-text strong { color: var(--accent); }
+    .preview-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; display: none; }
+    .img-upload-zone.has-img .preview-img { display: block; }
+    .img-upload-zone.has-img .upload-placeholder { display: none; }
+    .img-change-overlay { position: absolute; inset: 0; background: rgba(0,0,0,0.6); display: none; align-items: center; justify-content: center; color: white; font-size: 0.9rem; font-weight: 600; gap: 0.5rem; }
+    .img-upload-zone.has-img:hover .img-change-overlay { display: flex; }
+    #photoInput { display: none; }
+    .steps-label { font-size: 0.8rem; color: var(--muted); margin-bottom: 0.5rem; display: flex; justify-content: space-between; font-family: 'Rajdhani', sans-serif; letter-spacing: 1px; }
+    .form-progress { background: var(--surface); border-radius: 4px; height: 6px; margin-bottom: 2rem; overflow: hidden; }
+    .form-progress-fill { height: 100%; background: var(--gradient); border-radius: 4px; transition: width 0.4s ease; width: 0%; }
+    .form-group { margin-bottom: 1.5rem; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; color: var(--muted); margin-bottom: 0.5rem; letter-spacing: 1px; text-transform: uppercase; font-family: 'Rajdhani', sans-serif; }
+    .form-group label .req { color: var(--accent); margin-left: 2px; }
+    .form-input { width: 100%; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 0.85rem 1rem; border-radius: 10px; font-size: 1rem; font-family: 'Inter', sans-serif; outline: none; transition: border-color 0.2s, box-shadow 0.2s; }
+    .form-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(255,77,28,0.1); }
+    .form-input.valid { border-color: var(--success); }
+    .form-input::placeholder { color: var(--muted); }
+    textarea.form-input { resize: vertical; min-height: 110px; line-height: 1.6; }
+    .form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; }
+    .input-hint { font-size: 0.78rem; color: var(--muted); margin-top: 0.4rem; }
+    .category-pills { display: flex; gap: 0.5rem; flex-wrap: wrap; }
+    .cat-pill { background: var(--surface); border: 1px solid var(--border); color: var(--muted); padding: 6px 14px; border-radius: 20px; font-size: 0.85rem; cursor: pointer; transition: all 0.2s; font-family: 'Rajdhani', sans-serif; font-weight: 600; }
+    .cat-pill:hover { border-color: var(--accent); color: var(--accent); }
+    .cat-pill.selected { background: rgba(255,77,28,0.15); border-color: var(--accent); color: var(--accent); }
+    .field-error { font-size: 0.8rem; color: var(--danger); margin-top: 0.35rem; display: none; }
+    .field-error.show { display: block; }
+    .btn-post { width: 100%; padding: 1rem; background: var(--gradient); color: white; border: none; border-radius: 12px; font-size: 1.1rem; font-weight: 700; font-family: 'Rajdhani', sans-serif; letter-spacing: 2px; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s, opacity 0.2s; position: relative; overflow: hidden; margin-top: 0.5rem; }
+    .btn-post:disabled { opacity: 0.35; cursor: not-allowed; transform: none !important; box-shadow: none !important; }
+    .btn-post:not(:disabled):hover { transform: translateY(-2px); box-shadow: 0 10px 35px rgba(255,77,28,0.5); }
+    .btn-post::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, transparent, rgba(255,255,255,0.1), transparent); transform: translateX(-100%); }
+    .btn-post:not(:disabled):hover::after { animation: shimmer 0.7s ease; }
+    @keyframes shimmer { to { transform: translateX(100%); } }
+    .post-lock-hint { text-align: center; font-size: 0.82rem; color: var(--muted); margin-top: 0.7rem; }
+    .detail-content { max-width: 800px; margin: 0 auto; }
+    .detail-img-wrap { border-radius: 16px; overflow: hidden; height: 380px; margin-bottom: 2rem; background: var(--card); }
+    .detail-img-wrap img { width: 100%; height: 100%; object-fit: cover; }
+    .detail-img-wrap .no-img-large { width: 100%; height: 100%; display: flex; align-items: center; justify-content: center; font-size: 6rem; opacity: 0.2; }
+    .detail-header { display: flex; align-items: flex-start; justify-content: space-between; gap: 1rem; margin-bottom: 1.5rem; flex-wrap: wrap; }
+    .detail-number { font-family: 'Bebas Neue', cursive; font-size: 3rem; letter-spacing: 4px; line-height: 1; }
+    .detail-category { background: rgba(255,77,28,0.15); border: 1px solid rgba(255,77,28,0.4); color: var(--accent); font-size: 0.8rem; letter-spacing: 2px; padding: 4px 12px; border-radius: 6px; font-family: 'Rajdhani', sans-serif; font-weight: 700; margin-top: 0.5rem; display: inline-block; }
+    .detail-meta { display: flex; gap: 1.5rem; flex-wrap: wrap; margin-bottom: 1.5rem; }
+    .meta-item { display: flex; align-items: center; gap: 0.5rem; background: var(--card); border: 1px solid var(--border); padding: 0.6rem 1rem; border-radius: 10px; }
+    .meta-icon { font-size: 1.1rem; }
+    .meta-label { font-size: 0.75rem; color: var(--muted); display: block; }
+    .meta-val { font-size: 0.95rem; font-weight: 600; }
+    .detail-desc-box { background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1.5rem; margin-bottom: 1.5rem; }
+    .detail-desc-box h3 { font-family: 'Rajdhani', sans-serif; font-size: 0.8rem; letter-spacing: 2px; color: var(--muted); text-transform: uppercase; margin-bottom: 0.75rem; }
+    .detail-desc-box p { color: var(--text); line-height: 1.8; font-size: 1rem; }
+    .detail-actions { display: flex; gap: 1rem; }
+    .btn-share { flex: 1; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 0.9rem; border-radius: 12px; font-size: 0.95rem; font-weight: 600; font-family: 'Rajdhani', sans-serif; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+    .btn-share:hover { border-color: var(--accent); color: var(--accent); }
+    .btn-delete-detail { flex: 1; background: rgba(239,68,68,0.1); border: 1px solid rgba(239,68,68,0.3); color: var(--danger); padding: 0.9rem; border-radius: 12px; font-size: 0.95rem; font-weight: 600; font-family: 'Rajdhani', sans-serif; cursor: pointer; transition: all 0.2s; display: flex; align-items: center; justify-content: center; gap: 0.5rem; }
+    .btn-delete-detail:hover { background: rgba(239,68,68,0.25); }
+    .toast { position: fixed; bottom: 2rem; right: 2rem; background: var(--card); border: 1px solid var(--border); border-radius: 14px; padding: 1rem 1.5rem; display: flex; align-items: center; gap: 0.75rem; z-index: 10000; transform: translateY(120px); opacity: 0; transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1), opacity 0.4s; box-shadow: 0 20px 60px rgba(0,0,0,0.5); min-width: 280px; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .toast.success { border-color: var(--success); }
+    .toast.error { border-color: var(--danger); }
+    .toast-icon { font-size: 1.4rem; }
+    .toast-msg { font-size: 0.95rem; }
+    .toast-msg strong { display: block; margin-bottom: 2px; }
+    .toast-msg span { color: var(--muted); font-size: 0.82rem; }
+    .modal-overlay { position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(6px); z-index: 5000; display: none; align-items: center; justify-content: center; padding: 1rem; }
+    .modal-overlay.show { display: flex; }
+    .modal { background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 2rem; max-width: 420px; width: 100%; text-align: center; animation: scaleIn 0.3s cubic-bezier(0.34, 1.56, 0.64, 1); }
+    @keyframes scaleIn { from { transform: scale(0.7); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .modal .modal-icon { font-size: 3rem; margin-bottom: 1rem; }
+    .modal h3 { font-size: 1.4rem; margin-bottom: 0.5rem; font-family: 'Bebas Neue'; letter-spacing: 2px; }
+    .modal p { color: var(--muted); font-size: 0.95rem; margin-bottom: 1.5rem; }
+    .modal-btns { display: flex; gap: 0.75rem; }
+    .modal-btn-cancel { flex: 1; background: var(--surface); border: 1px solid var(--border); color: var(--text); padding: 0.75rem; border-radius: 10px; cursor: pointer; font-size: 0.95rem; font-family: 'Rajdhani', sans-serif; font-weight: 600; }
+    .modal-btn-confirm { flex: 1; background: var(--danger); border: none; color: white; padding: 0.75rem; border-radius: 10px; cursor: pointer; font-size: 0.95rem; font-family: 'Rajdhani', sans-serif; font-weight: 700; }
+    @keyframes fadeInUp { from { opacity: 0; transform: translateY(24px); } to { opacity: 1; transform: translateY(0); } }
+    @media (max-width: 600px) {
+      .main-container { padding: 1rem; }
+      .add-form { padding: 1.5rem; }
+      .form-row { grid-template-columns: 1fr; }
+      .cars-grid { grid-template-columns: 1fr; }
+      .stats-bar { grid-template-columns: 1fr; }
+      .detail-actions { flex-direction: column; }
+      header { padding: 0 1rem; }
+      .logo { font-size: 1.6rem; }
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="logo" onclick="showHome()">Gadi<span>Hub</span></div>
+    <div class="header-right">
+      <div class="car-count-badge" id="headerCount">0 Vehicles</div>
+      <button class="btn-add-car" onclick="showAddCar()">+ Add Your Car</button>
+    </div>
+  </header>
+
+  <!-- HOME -->
+
+  <div id="homePage">
+    <div class="main-container">
+      <div class="hero">
+        <div class="hero-tag">🚗 Vehicle Hub</div>
+        <h1>List Your <span class="highlight">Vehicle</span><br/>For The World</h1>
+        <p>Post your vehicle details — plate number, photo, date and everything else</p>
+      </div>
+      <div class="stats-bar" id="statsBar" style="display:none">
+        <div class="stat-card"><div class="stat-num" id="totalCars">0</div><div class="stat-label">Total Vehicles</div></div>
+        <div class="stat-card"><div class="stat-num" id="todayCars">0</div><div class="stat-label">Added Today</div></div>
+        <div class="stat-card"><div class="stat-num" id="totalCategories">0</div><div class="stat-label">Categories</div></div>
+      </div>
+      <div class="controls-bar" id="controlsBar" style="display:none">
+        <div class="search-wrap">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <input type="text" id="searchInput" placeholder="Search by plate number or description..." oninput="renderCars()" />
+        </div>
+        <select class="filter-select" id="filterCat" onchange="renderCars()">
+          <option value="">All Categories</option>
+          <option value="Car">Car</option>
+          <option value="Bike">Bike</option>
+          <option value="Truck">Truck</option>
+          <option value="Bus">Bus</option>
+          <option value="Auto">Auto</option>
+          <option value="Other">Other</option>
+        </select>
+        <select class="filter-select" id="filterSort" onchange="renderCars()">
+          <option value="newest">Newest First</option>
+          <option value="oldest">Oldest First</option>
+          <option value="date">By Date</option>
+        </select>
+      </div>
+      <div id="carsList"></div>
+    </div>
+  </div>
+
+  <!-- ADD CAR -->
+
+  <div id="addCarPage">
+    <div class="main-container">
+      <div class="page-header">
+        <button class="back-btn" onclick="showHome()">←</button>
+        <h2>Post a New <span style="color:var(--accent)">Vehicle</span></h2>
+      </div>
+      <div class="add-form">
+        <div class="steps-label">
+          <span>Progress</span>
+          <span id="progressPct">0% Complete</span>
+        </div>
+        <div class="form-progress"><div class="form-progress-fill" id="progressFill"></div></div>
+
+```
+    <div class="form-group">
+      <label>Vehicle Photo <span class="req">*</span></label>
+      <div class="img-upload-zone" id="uploadZone" onclick="document.getElementById('photoInput').click()">
+        <div class="upload-placeholder">
+          <span class="upload-icon">📸</span>
+          <div class="upload-text"><strong>Choose a photo</strong> or drag & drop here<br/><small style="color:var(--muted);font-size:0.8rem">JPG, PNG, WEBP • Max 10MB</small></div>
+        </div>
+        <img class="preview-img" id="previewImg" src="" alt="preview" />
+        <div class="img-change-overlay">📷 Change Photo</div>
+      </div>
+      <input type="file" id="photoInput" accept="image/*" onchange="handlePhotoChange(event)" />
+    </div>
+
+    <div class="form-group">
+      <label>Plate Number <span class="req">*</span></label>
+      <input type="text" class="form-input" id="carNumber" placeholder="e.g. UP32 AB 1234" oninput="checkProgress()" maxlength="15" />
+      <div class="field-error" id="err-number">Please enter a valid plate number</div>
+      <div class="input-hint">State code + number (e.g. DL 01 AB 1234)</div>
+    </div>
+
+    <div class="form-group">
+      <label>Vehicle Type <span class="req">*</span></label>
+      <div class="category-pills" id="catPills">
+        <div class="cat-pill" onclick="selectCat(this,'Car')">🚗 Car</div>
+        <div class="cat-pill" onclick="selectCat(this,'Bike')">🏍️ Bike</div>
+        <div class="cat-pill" onclick="selectCat(this,'Truck')">🚚 Truck</div>
+        <div class="cat-pill" onclick="selectCat(this,'Bus')">🚌 Bus</div>
+        <div class="cat-pill" onclick="selectCat(this,'Auto')">🛺 Auto</div>
+        <div class="cat-pill" onclick="selectCat(this,'Other')">🚙 Other</div>
+      </div>
+      <div class="field-error" id="err-cat">Please select a vehicle type</div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label>Date Gone <span class="req">*</span></label>
+        <input type="date" class="form-input" id="carDate" oninput="checkProgress()" />
+        <div class="field-error" id="err-date">Please select a date</div>
+      </div>
+      <div class="form-group">
+        <label>Owner Name</label>
+        <input type="text" class="form-input" id="ownerName" placeholder="Optional" oninput="checkProgress()" />
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Location / Area</label>
+      <input type="text" class="form-input" id="carLocation" placeholder="e.g. Lucknow, Uttar Pradesh" oninput="checkProgress()" />
+    </div>
+
+    <div class="form-group">
+      <label>Description <span class="req">*</span></label>
+      <textarea class="form-input" id="carDesc" placeholder="Describe the vehicle — color, model, any special details..." oninput="checkProgress()"></textarea>
+      <div class="field-error" id="err-desc">Please write a description (at least 10 characters)</div>
+    </div>
+
+    <div class="form-group">
+      <label>Contact Number</label>
+      <input type="tel" class="form-input" id="contactNum" placeholder="10-digit number (optional)" oninput="checkProgress()" maxlength="10" />
+    </div>
+
+    <button class="btn-post" id="postBtn" onclick="submitCar()" disabled>🔒 Post</button>
+    <div class="post-lock-hint" id="lockHint">🔒 Fill all required fields to unlock the Post button</div>
+  </div>
+</div>
+```
+
+  </div>
+
+  <!-- DETAIL -->
+
+  <div id="detailPage">
+    <div class="main-container">
+      <div class="page-header">
+        <button class="back-btn" onclick="showHome()">←</button>
+        <h2>Vehicle <span style="color:var(--accent)">Details</span></h2>
+      </div>
+      <div class="detail-content" id="detailContent"></div>
+    </div>
+  </div>
+
+  <div class="toast" id="toast">
+    <div class="toast-icon" id="toastIcon"></div>
+    <div class="toast-msg"><strong id="toastTitle"></strong><span id="toastSub"></span></div>
+  </div>
+
+  <div class="modal-overlay" id="deleteModal">
+    <div class="modal">
+      <div class="modal-icon">🗑️</div>
+      <h3>Delete Vehicle?</h3>
+      <p>Are you sure you want to remove this vehicle listing? This cannot be undone.</p>
+      <div class="modal-btns">
+        <button class="modal-btn-cancel" onclick="closeModal()">Cancel</button>
+        <button class="modal-btn-confirm" id="confirmDelBtn">Yes, Delete</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let cars = JSON.parse(localStorage.getItem('gadihub_cars') || '[]');
+    let selectedCat = '';
+    let deleteTargetId = null;
+    let photoDataUrl = null;
+
+    function saveCars() { localStorage.setItem('gadihub_cars', JSON.stringify(cars)); }
+    function generateId() { return Date.now().toString(36) + Math.random().toString(36).substr(2); }
+
+    function timeAgo(ts) {
+      const diff = (Date.now() - ts) / 1000;
+      if (diff < 60) return 'Just now';
+      if (diff < 3600) return `${Math.floor(diff/60)} min ago`;
+      if (diff < 86400) return `${Math.floor(diff/3600)} hrs ago`;
+      return `${Math.floor(diff/86400)} days ago`;
+    }
+
+    function showHome() {
+      document.getElementById('homePage').style.display = 'block';
+      document.getElementById('addCarPage').style.display = 'none';
+      document.getElementById('detailPage').style.display = 'none';
+      renderCars(); updateStats();
+    }
+
+    function showAddCar() {
+      document.getElementById('homePage').style.display = 'none';
+      document.getElementById('addCarPage').style.display = 'block';
+      document.getElementById('detailPage').style.display = 'none';
+      resetForm();
+    }
+
+    function showDetail(id) {
+      const car = cars.find(c => c.id === id);
+      if (!car) return;
+      document.getElementById('homePage').style.display = 'none';
+      document.getElementById('addCarPage').style.display = 'none';
+      document.getElementById('detailPage').style.display = 'block';
+      renderDetail(car);
+    }
+
+    function handlePhotoChange(e) {
+      const file = e.target.files[0];
+      if (!file) return;
+      if (file.size > 10 * 1024 * 1024) { showToast('error', '❌ File too large', 'Please choose a photo under 10MB'); return; }
+      const reader = new FileReader();
+      reader.onload = (ev) => {
+        photoDataUrl = ev.target.result;
+        document.getElementById('previewImg').src = photoDataUrl;
+        document.getElementById('uploadZone').classList.add('has-img');
+        checkProgress();
+      };
+      reader.readAsDataURL(file);
+    }
+
+    const uploadZone = document.getElementById('uploadZone');
+    uploadZone.addEventListener('dragover', (e) => { e.preventDefault(); uploadZone.style.borderColor = 'var(--accent)'; });
+    uploadZone.addEventListener('dragleave', () => { uploadZone.style.borderColor = ''; });
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault(); uploadZone.style.borderColor = '';
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) handlePhotoChange({ target: { files: [file] } });
+    });
+
+    function selectCat(el, val) {
+      document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('selected'));
+      el.classList.add('selected'); selectedCat = val; checkProgress();
+    }
+
+    function checkProgress() {
+      const photo = !!photoDataUrl;
+      const num = document.getElementById('carNumber').value.trim().length >= 3;
+      const cat = !!selectedCat;
+      const date = !!document.getElementById('carDate').value;
+      const desc = document.getElementById('carDesc').value.trim().length >= 10;
+      const done = [photo, num, cat, date, desc].filter(Boolean).length;
+      const pct = Math.round((done / 5) * 100);
+      document.getElementById('progressFill').style.width = pct + '%';
+      document.getElementById('progressPct').textContent = pct + '% Complete';
+      const allDone = photo && num && cat && date && desc;
+      const btn = document.getElementById('postBtn');
+      btn.disabled = !allDone;
+      btn.textContent = allDone ? '🚀 Post Now' : `🔒 Post (${done}/5 done)`;
+      document.getElementById('lockHint').style.display = allDone ? 'none' : 'block';
+      if (num) document.getElementById('carNumber').classList.add('valid'); else document.getElementById('carNumber').classList.remove('valid');
+      if (date) document.getElementById('carDate').classList.add('valid'); else document.getElementById('carDate').classList.remove('valid');
+      if (desc) document.getElementById('carDesc').classList.add('valid'); else document.getElementById('carDesc').classList.remove('valid');
+    }
+
+    function resetForm() {
+      photoDataUrl = null; selectedCat = '';
+      document.getElementById('photoInput').value = '';
+      document.getElementById('previewImg').src = '';
+      document.getElementById('uploadZone').classList.remove('has-img');
+      ['carNumber','carDate','carDesc','ownerName','carLocation','contactNum'].forEach(id => document.getElementById(id).value = '');
+      document.querySelectorAll('.cat-pill').forEach(p => p.classList.remove('selected'));
+      document.querySelectorAll('.form-input').forEach(f => f.classList.remove('valid'));
+      document.querySelectorAll('.field-error').forEach(e => e.classList.remove('show'));
+      document.getElementById('progressFill').style.width = '0%';
+      document.getElementById('progressPct').textContent = '0% Complete';
+      document.getElementById('postBtn').disabled = true;
+      document.getElementById('postBtn').textContent = '🔒 Post';
+      document.getElementById('lockHint').style.display = 'block';
+    }
+
+    function submitCar() {
+      const num = document.getElementById('carNumber').value.trim();
+      const date = document.getElementById('carDate').value;
+      const desc = document.getElementById('carDesc').value.trim();
+      if (!photoDataUrl || !num || !selectedCat || !date || desc.length < 10) { showToast('error', '❌ Incomplete info', 'Please fill all required fields'); return; }
+      const car = { id: generateId(), photo: photoDataUrl, number: num.toUpperCase(), category: selectedCat, date, description: desc, owner: document.getElementById('ownerName').value.trim(), location: document.getElementById('carLocation').value.trim(), contact: document.getElementById('contactNum').value.trim(), postedAt: Date.now() };
+      cars.unshift(car); saveCars();
+      showToast('success', '✅ Posted!', `${car.number} has been listed successfully`);
+      setTimeout(() => showHome(), 1200);
+    }
+
+    function renderCars() {
+      updateStats();
+      const list = document.getElementById('carsList');
+      const search = (document.getElementById('searchInput')?.value || '').toLowerCase();
+      const filterCat = document.getElementById('filterCat')?.value || '';
+      const sortBy = document.getElementById('filterSort')?.value || 'newest';
+      let filtered = cars.filter(c => {
+        const matchSearch = !search || c.number.toLowerCase().includes(search) || c.description.toLowerCase().includes(search) || (c.owner && c.owner.toLowerCase().includes(search));
+        return matchSearch && (!filterCat || c.category === filterCat);
+      });
+      if (sortBy === 'newest') filtered.sort((a, b) => b.postedAt - a.postedAt);
+      else if (sortBy === 'oldest') filtered.sort((a, b) => a.postedAt - b.postedAt);
+      else if (sortBy === 'date') filtered.sort((a, b) => new Date(b.date) - new Date(a.date));
+      const statsBar = document.getElementById('statsBar');
+      const controlsBar = document.getElementById('controlsBar');
+      if (cars.length === 0) {
+        statsBar.style.display = 'none'; controlsBar.style.display = 'none';
+        list.innerHTML = `<div class="empty-state"><div class="empty-icon">🚗</div><h2>No Any Car</h2><p>No vehicles listed yet. Be the first to add one!</p><button class="btn-add-car" onclick="showAddCar()">+ Add Your Car</button></div>`;
+        return;
+      }
+      statsBar.style.display = 'grid'; controlsBar.style.display = 'flex';
+      if (filtered.length === 0) { list.innerHTML = `<div class="empty-state"><div class="empty-icon">🔍</div><h2>No Results</h2><p>No vehicles matched your search</p></div>`; return; }
+      list.innerHTML = `<div class="cars-grid">${filtered.map((c, i) => carCardHTML(c, i)).join('')}</div>`;
+    }
+
+    function carCardHTML(c, i) {
+      const imgHtml = c.photo ? `<img src="${c.photo}" alt="${c.number}" loading="lazy" />` : `<div class="no-img">🚗</div>`;
+      return `<div class="car-card" style="animation-delay:${i*0.06}s" onclick="showDetail('${c.id}')"><div class="card-img">${imgHtml}<div class="card-badge">${c.category}</div></div><div class="card-body"><div class="card-number">${c.number}</div><div class="card-date">📅 ${formatDate(c.date)}${c.location ? ` &nbsp;•&nbsp; 📍 ${c.location}` : ''}</div><div class="card-desc">${c.description}</div></div><div class="card-footer"><span class="posted-time">⏰ ${timeAgo(c.postedAt)}</span><button class="card-del-btn" onclick="event.stopPropagation();confirmDelete('${c.id}')">🗑️</button></div></div>`;
+    }
+
+    function formatDate(d) {
+      if (!d) return '';
+      const [y, m, day] = d.split('-');
+      const months = ['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
+      return `${day} ${months[parseInt(m)-1]} ${y}`;
+    }
+
+    function renderDetail(car) {
+      const imgHtml = car.photo ? `<img src="${car.photo}" alt="${car.number}" />` : `<div class="no-img-large">🚗</div>`;
+      document.getElementById('detailContent').innerHTML = `
+        <div class="detail-img-wrap">${imgHtml}</div>
+        <div class="detail-header"><div><div class="detail-number">${car.number}</div><div class="detail-category">${car.category}</div></div></div>
+        <div class="detail-meta">
+          <div class="meta-item"><div class="meta-icon">📅</div><div><span class="meta-label">Date Gone</span><span class="meta-val">${formatDate(car.date)}</span></div></div>
+          ${car.owner ? `<div class="meta-item"><div class="meta-icon">👤</div><div><span class="meta-label">Owner</span><span class="meta-val">${car.owner}</span></div></div>` : ''}
+          ${car.location ? `<div class="meta-item"><div class="meta-icon">📍</div><div><span class="meta-label">Location</span><span class="meta-val">${car.location}</span></div></div>` : ''}
+          ${car.contact ? `<div class="meta-item"><div class="meta-icon">📞</div><div><span class="meta-label">Contact</span><span class="meta-val">${car.contact}</span></div></div>` : ''}
+          <div class="meta-item"><div class="meta-icon">⏰</div><div><span class="meta-label">Posted</span><span class="meta-val">${timeAgo(car.postedAt)}</span></div></div>
+        </div>
+        <div class="detail-desc-box"><h3>Description</h3><p>${car.description}</p></div>
+        <div class="detail-actions">
+          <button class="btn-share" onclick="shareCard('${car.id}')">🔗 Share</button>
+          <button class="btn-delete-detail" onclick="confirmDelete('${car.id}')">🗑️ Delete</button>
+        </div>`;
+    }
+
+    function shareCard(id) {
+      const car = cars.find(c => c.id === id);
+      if (!car) return;
+      const text = `🚗 GadiHub\nVehicle: ${car.number}\nType: ${car.category}\nDate: ${formatDate(car.date)}\n\n${car.description}`;
+      if (navigator.share) { navigator.share({ title: `Vehicle ${car.number}`, text }); }
+      else if (navigator.clipboard) { navigator.clipboard.writeText(text); showToast('success', '📋 Copied!', 'Vehicle info copied to clipboard'); }
+    }
+
+    function confirmDelete(id) { deleteTargetId = id; document.getElementById('deleteModal').classList.add('show'); }
+    function closeModal() { document.getElementById('deleteModal').classList.remove('show'); deleteTargetId = null; }
+
+    document.getElementById('confirmDelBtn').onclick = function() {
+      if (!deleteTargetId) return;
+      cars = cars.filter(c => c.id !== deleteTargetId);
+      saveCars(); closeModal();
+      showToast('success', '🗑️ Deleted', 'Vehicle listing has been removed');
+      showHome();
+    };
+
+    function updateStats() {
+      const total = cars.length;
+      const today = cars.filter(c => new Date(c.postedAt).toDateString() === new Date().toDateString()).length;
+      const cats = new Set(cars.map(c => c.category)).size;
+      document.getElementById('totalCars').textContent = total;
+      document.getElementById('todayCars').textContent = today;
+      document.getElementById('totalCategories').textContent = cats;
+      document.getElementById('headerCount').textContent = `${total} Vehicle${total !== 1 ? 's' : ''}`;
+    }
+
+    function showToast(type, title, sub) {
+      const t = document.getElementById('toast');
+      document.getElementById('toastIcon').textContent = type === 'success' ? '✅' : '❌';
+      document.getElementById('toastTitle').textContent = title;
+      document.getElementById('toastSub').textContent = sub;
+      t.className = `toast ${type} show`;
+      setTimeout(() => t.classList.remove('show'), 3500);
+    }
+
+    showHome();
+  </script>
+
+</body>
+</html>
